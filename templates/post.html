@@ -62,6 +62,36 @@
 			{{ post.content | markdown | safe }}
 			</div>
 
+			<!-- Like düyməsi və sayı -->
+
+            <a href="{% url 'like_post' post.id %}">❤️ Like</a>
+                <p>Like sayı: {{ post.like_set.count }}</p>
+
+			<!-- Favorite -->
+
+		    <a href="{% url 'add_favourite' post.id %}">⭐ Favourite</a>
+
+			<!-- Oxunma sayı -->
+
+			<p>👁 Oxunma sayı: {{ post.views }}</p>
+
+
+
+			<!-- Şərhlər -->
+
+			<hr class="my-8">
+
+            <h3 class="text-2xl font-bold mb-4">Şərhlər</h3>
+
+            {% for comment in comments %}
+                <div class="mb-4 p-4 bg-white rounded shadow">
+                     <p class="font-semibold">{{ comment.name }}</p>
+                     <p class="text-gray-700">{{ comment.body }}</p>
+                </div>
+            {% empty %}
+                <p class="text-gray-500">Şərh yoxdur</p>
+            {% endfor %}
+
 
 		
 

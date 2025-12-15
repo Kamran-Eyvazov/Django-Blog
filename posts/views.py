@@ -1,6 +1,7 @@
-from django.shortcuts import render
-from django.db.models import Q 
-from .models import Category, Post, Author
+from django.shortcuts import render, redirect, get_object_or_404
+from django.db.models import Q
+from .models import Category, Post, Author, Like, Favourite, About
+
 
 def get_author(user):
     qs = Author.objects.filter(user=user)
@@ -21,15 +22,25 @@ def homepage (request):
 
 def post (request,slug):
     post = Post.objects.get(slug = slug)
+    post.views += 1
+    post.save()
+
+    comments = post.comments.all()
     latest = Post.objects.order_by('-timestamp')[:3]
     context = {
         'post': post,
         'latest': latest,
+        "comments": comments
     }
     return render(request, 'post.html', context)
 
 def about (request):
-    return render(request, 'about_page.html')
+    about = About.objects.first() 
+    context = {
+        'about': about,
+    }
+    return render(request, 'about_page.html',{'about': about})
+    
 
 def search(request):
     queryset = Post.objects.all()
@@ -62,3 +73,13 @@ def allposts(request):
         'posts': posts,
     }
     return render(request, 'all_posts.html', context)
+
+def like_post(request, post_id):
+    post = get_object_or_404(Post, id=post_id)
+    Like.objects.get_or_create(user=request.user, post=post)
+    return redirect("post", slug=post.slug)
+
+def add_favourite(request, post_id):
+    post = get_object_or_404(Post, id=post_id)
+    Favourite.objects.get_or_create(user=request.user, post=post)
+    return redirect("post", post.slug)
